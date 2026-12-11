@@ -140,7 +140,8 @@ class State(rx.State):
     @rx.event
     def select(self, product_id: int):
         self.selected_id = product_id
-        return State.load_product
+        # On phones the details sit below the list, so bring them into view.
+        return [State.load_product, rx.scroll_to("product-panel")]
 
     @rx.event
     def set_history_days(self, value: str | list[str]):

@@ -168,7 +168,7 @@ def stat(label: str, value, hint="", hint_color="gray") -> rx.Component:
         spacing="1",
         style=CARD,
         flex="1",
-        min_width="170px",
+        min_width=rx.breakpoints(initial="100%", sm="170px"),
     )
 
 
@@ -203,7 +203,7 @@ def verdict_panel() -> rx.Component:
 
 def price_chart() -> rx.Component:
     return rx.vstack(
-        rx.hstack(
+        rx.flex(
             rx.vstack(
                 rx.text("История и прогноз на 14 дней", size="3", weight="bold"),
                 rx.text(
@@ -221,9 +221,13 @@ def price_chart() -> rx.Component:
                 value=State.history_days,
                 on_change=State.set_history_days,
                 size="1",
+                flex_shrink="0",
             ),
+            # On phones the title and the period switch go on separate lines.
+            direction=rx.breakpoints(initial="column", sm="row"),
+            align=rx.breakpoints(initial="start", sm="center"),
+            gap="2",
             width="100%",
-            align="center",
         ),
         rx.recharts.composed_chart(
             rx.recharts.cartesian_grid(stroke_dasharray="3 3", stroke=rx.color("gray", 5), vertical=False),
@@ -331,7 +335,7 @@ def product_panel() -> rx.Component:
         rx.hstack(
             rx.vstack(
                 rx.text(State.category, size="1", color_scheme="gray", weight="medium"),
-                rx.heading(State.title, size="7"),
+                rx.heading(State.title, size=rx.breakpoints(initial="5", sm="7")),
                 spacing="1",
             ),
             rx.spacer(),
@@ -366,6 +370,8 @@ def product_panel() -> rx.Component:
         ),
         price_chart(),
         alerts_panel(),
+        id="product-panel",
+        scroll_margin_top="80px",  # leave room for the sticky header
         spacing="4",
         width="100%",
         max_width="1100px",
