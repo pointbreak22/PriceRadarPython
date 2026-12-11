@@ -1,0 +1,48 @@
+services:
+  api:
+    build: { context: ., dockerfile: docker/api.Dockerfile }
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PRICERADAR_DATABASE_URL: sqlite:////data/priceradar.db
+    volumes: [db_data:/data]
+    ports: ["8000:8000"]
+
+  # Fetches fresh prices every hour and sends alerts.
+  collector:
+    build: { context: ., dockerfile: docker/api.Dockerfile }
+    command: ["priceradar", "collect", "--every", "60"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PRICERADAR_DATABASE_URL: sqlite:////data/priceradar.db
+    volumes: [db_data:/data]
+    depends_on:
+      api: { condition: service_healthy }
+
+  ui:
+    build: { context: ., dockerfile: docker/ui.Dockerfile }
+    environment:
+      PRICERADAR_API_URL: http://api:8000
+    ports: ["3000:3000", "8001:8001"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  # Optional Telegram bot: `docker compose --profile bot up` (needs PRICERADAR_TELEGRAM_BOT_TOKEN)
+  bot:
+    build: { context: ., dockerfile: docker/api.Dockerfile }
+    command: ["priceradar", "bot"]
+    profiles: [bot]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PRICERADAR_DATABASE_URL: sqlite:////data/priceradar.db
+    volumes: [db_data:/data]
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  db_data:
