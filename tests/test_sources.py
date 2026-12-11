@@ -38,7 +38,9 @@ def test_parse_price(text, expected):
 
 
 def test_parse_page_with_preset():
-    offer = parse_page(FIXTURE.read_text(), PRESETS["books.toscrape.com"], "https://books.toscrape.com/x")
+    offer = parse_page(
+        FIXTURE.read_text(encoding="utf-8"), PRESETS["books.toscrape.com"], "https://books.toscrape.com/x"
+    )
     assert offer.title == "A Light in the Attic"
     assert offer.price == 51.77
     assert offer.in_stock is True
@@ -48,7 +50,7 @@ def test_html_source_respects_robots_and_fetches():
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/robots.txt":
             return httpx.Response(200, text="User-agent: *\nDisallow: /private/\n")
-        return httpx.Response(200, text=FIXTURE.read_text())
+        return httpx.Response(200, text=FIXTURE.read_text(encoding="utf-8"))
 
     src = HtmlSource(client=httpx.Client(transport=httpx.MockTransport(handler)), delay_s=0)
     offer = src.fetch("https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html")
