@@ -78,10 +78,10 @@ def bot() -> None:
     """Run the Telegram bot (needs PRICERADAR_TELEGRAM_BOT_TOKEN)."""
     from priceradar.alerts.bot import run_bot
 
-    token = get_settings().telegram_bot_token
-    if not token:
+    settings = get_settings()
+    if not settings.telegram_bot_token:
         raise typer.BadParameter("Set PRICERADAR_TELEGRAM_BOT_TOKEN first")
-    run_bot(get_service(), token)
+    run_bot(get_service(), settings.telegram_bot_token, prefix=settings.telegram_command)
 
 
 if __name__ == "__main__":

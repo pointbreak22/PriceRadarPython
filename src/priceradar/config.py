@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     # Telegram alerts (leave empty to print alerts to the log instead)
     telegram_bot_token: str = ""
     telegram_chat_id: str = ""
+    # Bot commands look like "/priceradar list", so the bot can be shared with other features.
+    telegram_command: str = "priceradar"
 
     # HTTP scraping
     user_agent: str = "PriceRadar/0.1 (+https://github.com/pointbreak22/PriceRadarPython)"

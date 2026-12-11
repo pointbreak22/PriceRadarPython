@@ -29,7 +29,8 @@ next 14 days with gradient boosting and turns it all into a plain verdict: **buy
 - **Robust cleaning.** Zero prices, x10 parsing typos, duplicates and out-of-stock readings are filtered out;
   short gaps are interpolated, long outages are not invented.
 - **Telegram alerts and bot.** Rules: target price, weekly drop %, buy signal (with a cooldown). The bot answers
-  `/list` and `/advice <id>` with long polling, so no public URL is needed.
+  `/priceradar list` and `/priceradar advice <id>` with long polling, so no public URL is needed. Everything else is
+  ignored, so an existing general-purpose bot can be reused (the prefix is configurable).
 - **Works offline.** A deterministic marketplace simulator (weekly cycles, promo campaigns, Black Friday,
   data glitches) produces realistic history, so the whole project runs without scraping anything.
 - **Polite scraper** for real sites: CSS-selector profiles, robots.txt, rate limiting, honest User-Agent.
@@ -146,6 +147,11 @@ only says "wait" when the predicted drop exceeds the model's own error.
 3. Put both into `.env` as `PRICERADAR_TELEGRAM_BOT_TOKEN` and `PRICERADAR_TELEGRAM_CHAT_ID`.
 
 Without a token, alerts are printed to the log, so everything still works locally.
+
+Run `priceradar bot` and send `/priceradar list` or `/priceradar advice 1`. Commands live under one prefix
+(`PRICERADAR_TELEGRAM_COMMAND`, default `priceradar`), and other messages are ignored. Note that Telegram delivers
+updates to only one consumer per bot: if the same bot already runs elsewhere with polling or a webhook, either stop
+that or use a separate bot for `priceradar bot`. Alerts (`sendMessage`) work with a shared bot either way.
 
 ## Scraping responsibly
 

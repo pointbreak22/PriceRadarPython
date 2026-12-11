@@ -57,10 +57,21 @@ def test_telegram_notifier_survives_errors():
 
 
 def test_bot_commands(seeded):
-    assert "/list" in handle_command(seeded, "/start")
-    listing = handle_command(seeded, "/list")
+    assert "/priceradar list" in handle_command(seeded, "/priceradar")
+    assert "/priceradar list" in handle_command(seeded, "/priceradar help")
+    listing = handle_command(seeded, "/priceradar list")
     assert "Sonic Pro" in listing
-    advice = handle_command(seeded, "/advice 1")
-    assert "Вердикт" in advice
-    assert "не найден" in handle_command(seeded, "/advice 999")
-    assert "id" in handle_command(seeded, "/advice")
+    assert "Вердикт" in handle_command(seeded, "/priceradar@MyBot advice 1")
+    assert "не найден" in handle_command(seeded, "/priceradar advice 999")
+    assert "id" in handle_command(seeded, "/priceradar advice")
+    assert "help" in handle_command(seeded, "/priceradar bogus")
+
+
+def test_bot_ignores_foreign_messages(seeded):
+    for text in ("/start", "/list", "привет", "/weather Kishinev", ""):
+        assert handle_command(seeded, text) is None
+
+
+def test_bot_custom_prefix(seeded):
+    assert "Sonic Pro" in handle_command(seeded, "/pr list", prefix="pr")
+    assert handle_command(seeded, "/priceradar list", prefix="pr") is None
