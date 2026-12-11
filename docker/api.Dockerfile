@@ -8,4 +8,4 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf 
 EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=3s --retries=5 CMD curl -fs http://localhost:8000/health || exit 1
 # Seed demo data on first start (no-op afterwards), then serve the API.
-CMD ["sh", "-c", "priceradar demo && priceradar serve"]
+CMD ["sh", "-c", "priceradar demo && priceradar serve --host 0.0.0.0"]

@@ -97,6 +97,15 @@ cd ui && pip install -r requirements.txt && reflex run   # dashboard on :3000
 
 Other commands: `priceradar collect --every 60`, `priceradar add <url> --target 4990`, `priceradar bot`.
 
+**Windows: `WinError 10013` on start.** Windows (Hyper-V / WSL / Docker Desktop) reserves some port ranges, and
+8000 is often among them (`netsh interface ipv4 show excludedportrange protocol=tcp` lists them). Pick another port
+and point the dashboard at it:
+
+```powershell
+priceradar serve --port 8050
+$env:PRICERADAR_API_URL = "http://localhost:8050"; reflex run   # in the ui/ terminal
+```
+
 ## How the forecast works
 
 1. **Cleaning.** Readings are filtered (zero/negative, out of stock, duplicates), outliers further than 2.5x
